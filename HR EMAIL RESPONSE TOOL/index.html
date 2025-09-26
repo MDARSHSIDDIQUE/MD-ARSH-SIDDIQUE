@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Email Response Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio-option:hover {
+            border-color: #3498db;
+        }
+
+        .radio-option input {
+            margin-right: 8px;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        #preview-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            display: none;
+        }
+
+        #preview-section h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        #email-preview {
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            white-space: pre-line;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message {
+            background-color: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HR Candidate Email Response Tool</h1>
+        
+        <form id="candidate-form">
+            <div class="form-group">
+                <label for="status">Candidate Status:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="selected" name="status" value="selected">
+                        <label for="selected">Selected</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="rejected" name="status" value="rejected">
+                        <label for="rejected">Rejected</label>
+                    </div>
+                </div>
+                <div id="status-error" class="error">Please select a status</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="name">Candidate Name:</label>
+                <input type="text" id="name" name="name" placeholder="Enter candidate name">
+                <div id="name-error" class="error">Please enter candidate name</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Candidate Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter candidate email">
+                <div id="email-error" class="error">Please enter a valid email address</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="position">Position Applied:</label>
+                <input type="text" id="position" name="position" placeholder="Enter position applied for">
+                <div id="position-error" class="error">Please enter the position</div>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" id="preview-btn">Preview Email</button>
+                <button type="button" id="send-btn" disabled>Send Email</button>
+            </div>
+        </form>
+        
+        <div id="preview-section">
+            <h2>Email Preview</h2>
+            <div id="email-preview"></div>
+            <div class="button-group">
+                <button type="button" id="edit-btn">Edit Details</button>
+                <button type="button" id="confirm-send-btn">Confirm & Send Email</button>
+            </div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Sending email...</p>
+            </div>
+        </div>
+        
+        <div id="success-message" class="success-message">
+            Email sent successfully!
+        </div>
+        
+        <div id="error-message" class="error-message">
+            Error sending email. Please try again.
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'http://localhost:8080/api/email';
+
+        // DOM elements
+        const form = document.getElementById('candidate-form');
+        const previewBtn = document.getElementById('preview-btn');
+        const sendBtn = document.getElementById('send-btn');
+        const confirmSendBtn = document.getElementById('confirm-send-btn');
+        const editBtn = document.getElementById('edit-btn');
+        const previewSection = document.getElementById('preview-section');
+        const emailPreview = document.getElementById('email-preview');
+        const successMessage = document.getElementById('success-message');
+        const errorMessage = document.getElementById('error-message');
+        const loading = document.getElementById('loading');
+
+        // Error elements
+        const statusError = document.getElementById('status-error');
+        const nameError = document.getElementById('name-error');
+        const emailError = document.getElementById('email-error');
+        const positionError = document.getElementById('position-error');
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Reset errors
+            statusError.style.display = 'none';
+            nameError.style.display = 'none';
+            emailError.style.display = 'none';
+            positionError.style.display = 'none';
+            
+            // Check status
+            const status = document.querySelector('input[name="status"]:checked');
+            if (!status) {
+                statusError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Check name
+            const name = document.getElementById('name').value.trim();
+            if (name === '') {
+                nameError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Check email
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email === '' || !emailRegex.test(email)) {
+                emailError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Check position
+            const position = document.getElementById('position').value.trim();
+            if (position === '') {
+                positionError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Enable/disable send button
+            sendBtn.disabled = !isValid;
+            
+            return isValid;
+        }
+
+        // Generate email preview
+        async function generateEmailPreview() {
+            if (!validateForm()) return;
+            
+            const status = document.querySelector('input[name="status"]:checked').value;
+            const name = document.getElementById('name').value.trim();
+            const position = document.getElementById('position').value.trim();
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/preview?status=${status}&candidateName=${encodeURIComponent(name)}&position=${encodeURIComponent(position)}`);
+                
+                if (response.ok) {
+                    const content = await response.text();
+                    emailPreview.textContent = content;
+                    previewSection.style.display = 'block';
+                    
+                    // Scroll to preview
+                    previewSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Error generating preview');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error generating preview');
+            }
+        }
+
+        // Send email
+        async function sendEmail() {
+            if (!validateForm()) return;
+            
+            const status = document.querySelector('input[name="status"]:checked').value;
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const position = document.getElementById('position').value.trim();
+            
+            // Show loading
+            loading.style.display = 'block';
+            confirmSendBtn.disabled = true;
+            editBtn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        status: status,
+                        candidateName: name,
+                        candidateEmail: email,
+                        position: position
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Show success message
+                    successMessage.style.display = 'block';
+                    errorMessage.style.display = 'none';
+                    
+                    // Reset form
+                    form.reset();
+                    previewSection.style.display = 'none';
+                    sendBtn.disabled = true;
+                    
+                    // Scroll to success message
+                    successMessage.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Hide success message after 5 seconds
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 5000);
+                } else {
+                    errorMessage.textContent = result.message || 'Error sending email';
+                    errorMessage.style.display = 'block';
+                    successMessage.style.display = 'none';
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMessage.textContent = 'Network error. Please try again.';
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+            } finally {
+                loading.style.display = 'none';
+                confirmSendBtn.disabled = false;
+                editBtn.disabled = false;
+            }
+        }
+
+        // Edit details
+        function editDetails() {
+            previewSection.style.display = 'none';
+        }
+
+        // Event listeners for real-time validation
+        document.getElementById('name').addEventListener('input', validateForm);
+        document.getElementById('email').addEventListener('input', validateForm);
+        document.getElementById('position').addEventListener('input', validateForm);
+        document.querySelectorAll('input[name="status"]').forEach(radio => {
+            radio.addEventListener('change', validateForm);
+        });
+
+        // Button event listeners
+        previewBtn.addEventListener('click', generateEmailPreview);
+        confirmSendBtn.addEventListener('click', sendEmail);
+        editBtn.addEventListener('click', editDetails);
+    </script>
+</body>
+</html>
